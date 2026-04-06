@@ -1,0 +1,44 @@
+{
+  "name": "service-worker-demo",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "analyze": "ANALYZE=true next build",
+    "lint": "eslint .",
+    "test": "jest",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^15.2.5",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@batoanng/eslint-config": "^3.2.0",
+    "@batoanng/jest-config": "^1.3.0",
+    "@batoanng/prettier-config": "^1.5.0",
+    "@batoanng/tsconfig": "^1.4.0",
+    "@next/bundle-analyzer": "^15.2.5",
+    "@testing-library/jest-dom": "^6",
+    "@testing-library/react": "^16",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^24.9.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "prettier": "^3.5.1",
+    "typescript": "^5.9.3",
+    "@batoanng/tailwind-config": "^1.2.0",
+    "@tailwindcss/postcss": "^4.1.13",
+    "tailwindcss": "^4.1.13"
+  },
+  "tGenerator": {
+    "stack": "nextjs"
+  }
+}
