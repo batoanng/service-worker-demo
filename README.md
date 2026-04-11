@@ -45,6 +45,8 @@ yo t-generator:nextjs-add pwa
 - `npm run build`
 - `npm run start`
 - `npm run analyze`
+- `npm run format`
+- `npm run format:check`
 - `npm run lint`
 - `npm run test`
 - `npm run type-check`

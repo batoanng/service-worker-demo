@@ -1,13 +1,12 @@
-import type { PropsWithChildren } from 'react';
-import { QueryClientProvider } from '@tanstack/react-query';
-import { queryClient } from '@/shared/api';
+'use client';
 
+import { QueryClientProvider } from '@tanstack/react-query';
+import { type PropsWithChildren, useState } from 'react';
+
+import { createQueryClient } from '@/shared/api';
 
 export function AppProviders({ children }: PropsWithChildren) {
-  return (
-      <QueryClientProvider client={queryClient}>
-            <>
-            {children}</>
-      </QueryClientProvider>
-  );
+  const [queryClient] = useState(() => createQueryClient());
+
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

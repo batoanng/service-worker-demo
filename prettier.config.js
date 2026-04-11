@@ -1,4 +1,6 @@
+const { ...sharedConfig } = require('@batoanng/prettier-config');
+
 /** @type {import('prettier').Config} */
 module.exports = {
-  ...require('@batoanng/prettier-config'),
+  ...sharedConfig,
 };

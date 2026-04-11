@@ -8,9 +8,7 @@ const EMPTY_CONFIG: QueryClientConfig = {
   },
 };
 
-export function createQueryClient(
-  config: QueryClientConfig = EMPTY_CONFIG,
-): QueryClient {
+export function createQueryClient(config: QueryClientConfig = EMPTY_CONFIG): QueryClient {
   const queries = config.defaultOptions?.queries ?? {};
   const mutations = config.defaultOptions?.mutations ?? {};
 
@@ -25,15 +23,9 @@ export function createQueryClient(
             return false;
           }
 
-          const status =
-            error instanceof AxiosError ? error.response?.status ?? null : null;
+          const status = error instanceof AxiosError ? (error.response?.status ?? null) : null;
 
-          return (
-            status == null ||
-            status < 308 ||
-            status === 408 ||
-            status === 409
-          );
+          return status == null || status < 308 || status === 408 || status === 409;
         },
         refetchOnReconnect: false,
         refetchOnWindowFocus: false,

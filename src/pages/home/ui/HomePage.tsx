@@ -1,8 +1,0 @@
-
-export function HomePage() {
-  return (
-    <main className="page">
-      home
-    </main>
-  );
-}
