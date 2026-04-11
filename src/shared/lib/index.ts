@@ -1,1 +1,1 @@
-export {};
+export { decryptData } from './decryptData';
