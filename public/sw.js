@@ -1,0 +1,225 @@
+/*
+  This is a handwritten service worker for learning purposes.
+  It stays in /public so the browser can download it directly as /sw.js.
+*/
+
+const DEMO_SW_VERSION = 'v1.0.0';
+const SHELL_CACHE_NAME = `service-worker-demo-shell-${DEMO_SW_VERSION}`;
+const RUNTIME_CACHE_NAME = `service-worker-demo-runtime-${DEMO_SW_VERSION}`;
+
+/*
+  The shell cache stores files that make the app feel available immediately.
+  We keep this list small so the first install stays fast and easy to understand.
+*/
+const PRECACHE_URLS = [
+  '/',
+  '/offline.html',
+  '/learning-card.svg',
+  '/icon-192.svg',
+  '/icon-512.svg',
+  '/icon-maskable.svg',
+  '/manifest.webmanifest',
+];
+
+self.addEventListener('install', (event) => {
+  /*
+    During install we cache the shell once.
+    We do NOT call skipWaiting here because the demo wants to show the normal
+    “waiting worker” update flow instead of forcing every update immediately.
+  */
+  event.waitUntil(
+    (async () => {
+      const shellCache = await caches.open(SHELL_CACHE_NAME);
+
+      await shellCache.addAll(PRECACHE_URLS);
+    })()
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  /*
+    Activate is the place to remove old cache versions.
+    After cleanup, clients.claim() lets currently open tabs talk to the new worker.
+  */
+  event.waitUntil(
+    (async () => {
+      const cacheKeys = await caches.keys();
+
+      await Promise.all(
+        cacheKeys.map((cacheKey) => {
+          if (cacheKey === SHELL_CACHE_NAME || cacheKey === RUNTIME_CACHE_NAME) {
+            return Promise.resolve();
+          }
+
+          return caches.delete(cacheKey);
+        })
+      );
+
+      await self.clients.claim();
+      await notifyAllClients({ type: 'SW_ACTIVATED', version: DEMO_SW_VERSION });
+    })()
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const requestUrl = new URL(request.url);
+
+  if (request.method !== 'GET') {
+    return;
+  }
+
+  /*
+    Navigation requests get a network-first strategy.
+    That keeps the page fresh when the network works, but still falls back to
+    cached HTML or /offline.html when the user is offline.
+  */
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirstDocument(request));
+
+    return;
+  }
+
+  /*
+    The demo feed and image are runtime-cached so the page can show how
+    Cache API stores full responses for later offline use.
+  */
+  if (
+    requestUrl.origin === self.location.origin &&
+    (requestUrl.pathname === '/api/demo-feed' || requestUrl.pathname === '/learning-card.svg')
+  ) {
+    event.respondWith(networkFirstRuntime(request));
+
+    return;
+  }
+
+  /*
+    Static same-origin assets use cache-first once fetched.
+    This keeps scripts, styles, fonts, and images fast on repeat visits.
+  */
+  if (
+    requestUrl.origin === self.location.origin &&
+    ['font', 'image', 'script', 'style'].includes(request.destination)
+  ) {
+    event.respondWith(cacheFirstAsset(request));
+  }
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data;
+
+  if (!data || typeof data !== 'object') {
+    return;
+  }
+
+  /*
+    The page can ask the waiting worker to become active immediately.
+    This powers an “Update now” button in the UI.
+  */
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+
+    return;
+  }
+
+  /*
+    The page can ask the worker to announce its current version.
+    That keeps the UI and worker in sync.
+  */
+  if (data.type === 'GET_VERSION') {
+    respondToSource(event.source, { type: 'SW_ACTIVATED', version: DEMO_SW_VERSION });
+
+    return;
+  }
+
+  /*
+    This demo uses a local notification to imitate a release alert without
+    needing a push backend or VAPID keys.
+  */
+  if (data.type === 'SHOW_DEMO_NOTIFICATION') {
+    event.waitUntil(
+      self.registration.showNotification(data.title || 'Service worker demo', {
+        body: `The worker says ${data.version} is ready. In a real app this could come from Web Push.`,
+        icon: '/icon-192.svg',
+        tag: 'service-worker-demo-release',
+      })
+    );
+  }
+});
+
+async function networkFirstDocument(request) {
+  try {
+    const response = await fetch(request);
+    const runtimeCache = await caches.open(RUNTIME_CACHE_NAME);
+
+    if (response.ok) {
+      await runtimeCache.put(request, response.clone());
+    }
+
+    return response;
+  } catch {
+    const cachedPage = await caches.match(request);
+
+    if (cachedPage) {
+      return cachedPage;
+    }
+
+    return (await caches.match('/offline.html')) || Response.error();
+  }
+}
+
+async function networkFirstRuntime(request) {
+  const runtimeCache = await caches.open(RUNTIME_CACHE_NAME);
+
+  try {
+    const response = await fetch(request);
+
+    if (response.ok) {
+      await runtimeCache.put(request, response.clone());
+    }
+
+    return response;
+  } catch {
+    const cachedResponse = await runtimeCache.match(request);
+
+    if (cachedResponse) {
+      return cachedResponse;
+    }
+
+    throw new Error('Runtime cache miss');
+  }
+}
+
+async function cacheFirstAsset(request) {
+  const cachedResponse = await caches.match(request);
+
+  if (cachedResponse) {
+    return cachedResponse;
+  }
+
+  const networkResponse = await fetch(request);
+
+  if (networkResponse.ok) {
+    const runtimeCache = await caches.open(RUNTIME_CACHE_NAME);
+
+    await runtimeCache.put(request, networkResponse.clone());
+  }
+
+  return networkResponse;
+}
+
+async function notifyAllClients(message) {
+  const clients = await self.clients.matchAll({ includeUncontrolled: true, type: 'window' });
+
+  clients.forEach((client) => client.postMessage(message));
+}
+
+function respondToSource(source, message) {
+  if (source && 'postMessage' in source) {
+    source.postMessage(message);
+
+    return;
+  }
+
+  void notifyAllClients(message);
+}

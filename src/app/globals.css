@@ -4,6 +4,10 @@
 @layer base {
   :root {
     color-scheme: light;
+    --page-bg: #f8fafc;
+    --page-ink: #0f172a;
+    --page-surface: rgba(255, 255, 255, 0.75);
+    --page-border: rgba(148, 163, 184, 0.24);
   }
 
   html,
@@ -13,35 +17,22 @@
   }
 
   body {
-    @apply min-h-screen bg-slate-50 text-slate-900 antialiased;
+    @apply min-h-screen text-slate-900 antialiased;
+    font-family: 'Avenir Next', 'Segoe UI', sans-serif;
     background:
-      radial-gradient(circle at top, rgba(59, 130, 246, 0.12), transparent 40%),
-      linear-gradient(180deg, #f8fbff 0%, #eef2ff 100%);
+      radial-gradient(circle at top left, rgba(249, 115, 22, 0.16), transparent 26%),
+      radial-gradient(circle at top right, rgba(6, 182, 212, 0.16), transparent 30%),
+      linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
   }
 
   a {
     @apply text-sky-700 transition hover:text-sky-900;
   }
-}
 
-@layer components {
-  .page {
-    @apply grid min-h-screen place-items-center px-6 py-10;
-  }
-
-  .hero {
-    @apply max-w-3xl rounded-3xl border border-slate-200 bg-white/90 p-10 shadow-xl shadow-slate-900/5;
-  }
-
-  .eyebrow {
-    @apply mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-sky-700;
-  }
-
-  .hero h1 {
-    @apply mb-4 text-4xl font-semibold tracking-tight text-slate-950 sm:text-6xl;
-  }
-
-  .hero p {
-    @apply mb-4 text-lg leading-8 text-slate-600;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
   }
 }
