@@ -71,7 +71,7 @@ const DEFAULT_DRAFT_FORM = {
 
 const LIFECYCLE_STEPS = [
   {
-    body: 'The browser downloads `sw.js` and lets it cache the app shell. This happens once per version.',
+    body: 'The browser downloads `sw.js` and lets it cache the app shell. In a production React app that usually means the main HTML shell, built JS/CSS, icons, and an offline fallback page.',
     title: '1. Install',
   },
   {
@@ -79,7 +79,7 @@ const LIFECYCLE_STEPS = [
     title: '2. Activate',
   },
   {
-    body: 'Every fetch can be handled with a strategy such as network-first, cache-first, or offline fallback.',
+    body: 'Every fetch can be handled with a strategy such as cache-first for static assets, network-first for navigation, and network-first or stale-while-revalidate for API GET requests.',
     title: '3. Fetch',
   },
   {
@@ -492,8 +492,8 @@ export function ServiceWorkerPlayground() {
                 <p className="max-w-3xl text-lg leading-8 text-slate-600">
                   A service worker is a background script that the browser can run separately from the page.
                   It can intercept network requests, cache responses, and coordinate update flows for PWAs.
-                  This demo shows where the worker fits in, and why `localStorage`, Cache API, and IndexedDB
-                  solve different offline problems.
+                  This demo shows the offline split clearly: Cache API keeps the app loadable, and IndexedDB
+                  keeps the app usable when the network is gone.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
@@ -514,8 +514,8 @@ export function ServiceWorkerPlayground() {
                 <article className="rounded-3xl border border-slate-200 bg-slate-50/90 p-4">
                   <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Storage role</p>
                   <p className="mt-3 text-base leading-7 text-slate-700">
-                    Use tiny browser storage for preferences, Cache API for responses, and IndexedDB for full
-                    CRUD on offline records.
+                    Use tiny browser storage for preferences, Cache API for resources, and IndexedDB for the
+                    actual offline records, drafts, edits, or retry queues that make the app usable.
                   </p>
                 </article>
               </div>
@@ -583,6 +583,23 @@ export function ServiceWorkerPlayground() {
             <p className="mt-6 rounded-3xl border border-slate-200 bg-white px-4 py-4 text-base leading-7 text-slate-700">
               {serviceWorkerSnapshot.statusMessage}
             </p>
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-3xl border border-slate-200 bg-slate-50/90 p-4">
+                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">Loadable offline</p>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                  The service worker and Cache API keep the shell, navigation fallback, and fetched assets ready
+                  so the app can still open while offline.
+                </p>
+              </div>
+              <div className="rounded-3xl border border-slate-200 bg-slate-50/90 p-4">
+                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">Usable offline</p>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                  IndexedDB keeps the data layer available for drafts, saved lists, user edits, and later sync
+                  queues, so the app still does useful work without the network.
+                </p>
+              </div>
+            </div>
 
             {serviceWorkerError ? (
               <p className="mt-4 rounded-3xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -766,10 +783,11 @@ export function ServiceWorkerPlayground() {
               </span>
             </div>
 
-            <p className="mt-4 text-base leading-8 text-slate-600">
-              Use Cache API when you need offline asset caching, caching fetched responses, or storing pages,
-              files, and images exactly as the browser downloaded them.
-            </p>
+              <p className="mt-4 text-base leading-8 text-slate-600">
+                Use Cache API when you need offline asset caching, caching fetched responses, or storing pages,
+                files, and images exactly as the browser downloaded them. In the usual offline flow, this is the
+                part that keeps the app shell loadable.
+              </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
               <button
@@ -839,10 +857,11 @@ export function ServiceWorkerPlayground() {
                         </article>
                       ))
                     ) : (
-                      <p className="text-sm leading-7 text-slate-600">
-                        Click “Fetch and cache demo feed” to store a JSON response in Cache API. If the network
-                        later fails, the helper falls back to the cached response.
-                      </p>
+                        <p className="text-sm leading-7 text-slate-600">
+                          Click “Fetch and cache demo feed” to store a JSON response in Cache API. If the network
+                          later fails, the helper falls back to the cached response. This mirrors the common
+                          network-first pattern for API GET requests.
+                        </p>
                     )}
                   </div>
                 </div>
@@ -890,7 +909,12 @@ export function ServiceWorkerPlayground() {
 
               <p className="mt-4 text-base leading-8 text-slate-600">
                 Use IndexedDB when you need CRUD for local data, search and filter across records, offline form
-                drafts, or a larger app state that should survive page reloads.
+                drafts, user edits, saved lists, or a larger app state that should survive page reloads. This is
+                also where many apps keep a queue of failed POST, PUT, or DELETE actions to replay later.
+              </p>
+
+              <p className="mt-4 rounded-3xl border border-cyan-200 bg-cyan-50 px-4 py-4 text-sm leading-7 text-cyan-950">
+                The short version is: Cache API keeps the app loadable, while IndexedDB keeps the app usable.
               </p>
 
               <form className="mt-6 space-y-4" onSubmit={(event) => void handleDraftSubmit(event)}>
@@ -1022,7 +1046,8 @@ export function ServiceWorkerPlayground() {
                 ) : (
                   <div className="rounded-[1.75rem] border border-dashed border-slate-300 bg-slate-50/90 p-6 text-sm leading-7 text-slate-600">
                     Save a draft to see IndexedDB CRUD in action. Then search, edit, review, and delete it
-                    without leaving the page.
+                    without leaving the page. In a larger app, the same IndexedDB layer could also keep an
+                    offline mutation queue for later sync.
                   </div>
                 )}
               </div>

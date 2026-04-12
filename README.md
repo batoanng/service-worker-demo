@@ -38,6 +38,57 @@ In this project, the service worker lives at `public/sw.js`. It handles:
 
 That “waiting worker” behavior is why PWAs can show “A new version is ready” instead of forcing a sudden refresh.
 
+## How Offline Mode Usually Works
+
+A solid React offline setup usually looks like this:
+
+- precache the app shell in the service worker during `install`
+- cache the main HTML shell, built JS/CSS, icons, and an `offline.html` fallback page
+- use Cache API in `fetch`
+- use cache-first for static assets
+- use network-first for HTML and navigation
+- use network-first or stale-while-revalidate for API `GET` requests
+- use IndexedDB for real app data
+
+That app data usually includes:
+
+- saved lists
+- form drafts
+- user edits
+- a queue of failed `POST`, `PUT`, or `DELETE` actions to retry later
+
+This separation works well because the service worker handles resource fetching, while IndexedDB keeps your actual app state available offline.
+
+In this demo:
+
+- `public/sw.js` precaches the app shell and `offline.html`
+- same-origin static assets use cache-first behavior after the first load
+- navigation uses network-first with offline fallback
+- the demo API uses network-first caching
+- IndexedDB stores offline drafts and editable records
+
+## The Offline Flow End To End
+
+When the user opens the app online for the first time:
+
+1. React loads.
+2. The page registers the service worker.
+3. The service worker installs and caches the core shell files.
+4. Future requests can now be served from cache when needed.
+
+Later, if the user opens the app offline:
+
+1. The browser starts the service worker for requests inside its scope.
+2. The service worker intercepts those requests.
+3. Cached resources come back from Cache API.
+4. React reads saved drafts and local records from IndexedDB.
+5. If the user makes new offline changes, those changes can be written to IndexedDB and synced later.
+
+That is the key idea:
+
+- Cache API keeps the app loadable.
+- IndexedDB keeps the app usable.
+
 ## Why A Service Worker Cannot Use `localStorage`
 
 `localStorage` belongs to the window page context.
@@ -62,8 +113,9 @@ That is why this demo uses:
 - search, filter, and update records
 - offline form drafts
 - saving larger app state
+- a queue of failed writes to replay when the connection returns
 
-This demo uses IndexedDB for editable offline release drafts. You can create, edit, search, mark as reviewed, and delete them.
+This demo uses IndexedDB for editable offline release drafts. You can create, edit, search, mark as reviewed, and delete them. In a larger app, the same pattern is where you would also store saved lists, user edits, and a retry queue for failed mutations.
 
 ### Use Cache API when you need:
 
@@ -174,6 +226,11 @@ You should see:
 - the cached app shell or `offline.html`
 - cached feed data from Cache API
 - existing offline drafts still available from IndexedDB
+
+The simplest mental model is:
+
+- Cache API keeps the app loadable.
+- IndexedDB keeps the app usable.
 
 ## Notifications And Push
 

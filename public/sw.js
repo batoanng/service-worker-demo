@@ -9,7 +9,14 @@ const RUNTIME_CACHE_NAME = `service-worker-demo-runtime-${DEMO_SW_VERSION}`;
 
 /*
   The shell cache stores files that make the app feel available immediately.
-  We keep this list small so the first install stays fast and easy to understand.
+  In a typical React app this includes:
+  - the main HTML shell
+  - built JS and CSS
+  - icons
+  - an offline fallback page
+
+  This Next.js demo explicitly precaches the route shell and icons, then caches
+  hashed JS/CSS assets with a cache-first strategy after the first request.
 */
 const PRECACHE_URLS = [
   '/',
@@ -81,8 +88,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   /*
-    The demo feed and image are runtime-cached so the page can show how
-    Cache API stores full responses for later offline use.
+    API-style GET requests work well with network-first or stale-while-revalidate.
+    This demo keeps it simple with network-first so the learner sees fresh data
+    when online and a cached response when offline.
   */
   if (
     requestUrl.origin === self.location.origin &&
@@ -96,6 +104,7 @@ self.addEventListener('fetch', (event) => {
   /*
     Static same-origin assets use cache-first once fetched.
     This keeps scripts, styles, fonts, and images fast on repeat visits.
+    It is the classic “cache-first for static assets” part of offline mode.
   */
   if (
     requestUrl.origin === self.location.origin &&
