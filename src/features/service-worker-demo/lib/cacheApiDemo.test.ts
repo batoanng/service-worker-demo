@@ -78,7 +78,7 @@ describe('cacheApiDemo', () => {
     expect(result.cachedAt).toBe('2026-04-11T00:05:00.000Z');
     expect(result.items[0]?.title).toBe('Cached lesson');
     expect(fetchFn).toHaveBeenCalledWith(DEMO_FEED_URL, { cache: 'no-store' });
-    expect(await listManualCacheEntries(cacheStorage)).toEqual([DEMO_FEED_URL]);
+    expect(await listManualCacheEntries(cacheStorage)).toEqual(['/demo-feed.json']);
   });
 
   it('falls back to the cached feed when the network request fails', async () => {
@@ -141,6 +141,6 @@ describe('cacheApiDemo', () => {
       source: 'network',
       url: DEMO_IMAGE_URL,
     });
-    expect(await listManualCacheEntries(cacheStorage)).toEqual([DEMO_IMAGE_URL]);
+    expect(await listManualCacheEntries(cacheStorage)).toEqual(['/learning-card.svg']);
   });
 });

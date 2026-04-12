@@ -1,5 +1,9 @@
 import type { MetadataRoute } from 'next';
 
+import { withBasePath } from '@/shared/config';
+
+export const dynamic = 'force-static';
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     background_color: '#f8fafc',
@@ -9,24 +13,24 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [
       {
         sizes: '192x192',
-        src: '/icon-192.svg',
+        src: withBasePath('/icon-192.svg'),
         type: 'image/svg+xml',
       },
       {
         sizes: '512x512',
-        src: '/icon-512.svg',
+        src: withBasePath('/icon-512.svg'),
         type: 'image/svg+xml',
       },
       {
         purpose: 'maskable',
         sizes: '512x512',
-        src: '/icon-maskable.svg',
+        src: withBasePath('/icon-maskable.svg'),
         type: 'image/svg+xml',
       },
     ],
     name: 'Service Worker Learning Demo',
     short_name: 'SW Demo',
-    start_url: '/',
+    start_url: withBasePath('/'),
     theme_color: '#0f172a',
   };
 }

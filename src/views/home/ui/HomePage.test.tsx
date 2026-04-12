@@ -123,7 +123,7 @@ describe('HomePage', () => {
     window.localStorage.clear();
     jest.mocked(checkForServiceWorkerUpdate).mockResolvedValue(false);
     jest.mocked(activateWaitingServiceWorker).mockReturnValue(true);
-    jest.mocked(listManualCacheEntries).mockResolvedValue(['/api/demo-feed']);
+    jest.mocked(listManualCacheEntries).mockResolvedValue(['/demo-feed.json']);
     jest.mocked(fetchFeedWithManualCache).mockResolvedValue({
       cachedAt: '2026-04-11T00:05:00.000Z',
       generatedAt: '2026-04-11T00:05:00.000Z',

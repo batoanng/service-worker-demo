@@ -4,6 +4,7 @@ import type {
   MessageToServiceWorker,
   ServiceWorkerSnapshot,
 } from '@/features/service-worker-demo/model/types';
+import { withBasePath } from '@/shared/config';
 
 interface ServiceWorkerRegistrationLike {
   active: Pick<ServiceWorker, 'postMessage'> | null;
@@ -210,7 +211,7 @@ export async function registerDemoServiceWorker({
     throw new Error('Service workers are not supported in this browser.');
   }
 
-  const registration = await resolvedContainer.register('/sw.js');
+  const registration = await resolvedContainer.register(withBasePath('/sw.js'));
   const emitSnapshot = (overrides: Partial<ServiceWorkerSnapshot> = {}) =>
     onSnapshot(createSnapshot(registration, resolvedContainer, notificationApi, overrides));
 

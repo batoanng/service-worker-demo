@@ -14,7 +14,6 @@ const customJestConfig = {
   collectCoverageFrom: [
     'src/features/service-worker-demo/**/*.{ts,tsx}',
     'src/views/home/**/*.{ts,tsx}',
-    'src/app/api/demo-feed/**/*.ts',
     'src/app/manifest.ts',
     '!src/**/*.d.ts',
     '!src/**/*.test.{ts,tsx}',

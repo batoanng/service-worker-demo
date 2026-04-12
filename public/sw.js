@@ -6,6 +6,20 @@
 const DEMO_SW_VERSION = 'v1.0.0';
 const SHELL_CACHE_NAME = `service-worker-demo-shell-${DEMO_SW_VERSION}`;
 const RUNTIME_CACHE_NAME = `service-worker-demo-runtime-${DEMO_SW_VERSION}`;
+const BASE_PATH = self.location.pathname.replace(/\/sw\.js$/, '');
+
+function withBasePath(path) {
+  if (path === '/') {
+    return BASE_PATH ? `${BASE_PATH}/` : '/';
+  }
+
+  return `${BASE_PATH}${path}`;
+}
+
+const DEMO_FEED_URL = withBasePath('/demo-feed.json');
+const DEMO_IMAGE_URL = withBasePath('/learning-card.svg');
+const ICON_192_URL = withBasePath('/icon-192.svg');
+const OFFLINE_URL = withBasePath('/offline.html');
 
 /*
   The shell cache stores files that make the app feel available immediately.
@@ -19,13 +33,13 @@ const RUNTIME_CACHE_NAME = `service-worker-demo-runtime-${DEMO_SW_VERSION}`;
   hashed JS/CSS assets with a cache-first strategy after the first request.
 */
 const PRECACHE_URLS = [
-  '/',
-  '/offline.html',
-  '/learning-card.svg',
-  '/icon-192.svg',
-  '/icon-512.svg',
-  '/icon-maskable.svg',
-  '/manifest.webmanifest',
+  withBasePath('/'),
+  OFFLINE_URL,
+  DEMO_IMAGE_URL,
+  withBasePath('/icon-192.svg'),
+  withBasePath('/icon-512.svg'),
+  withBasePath('/icon-maskable.svg'),
+  withBasePath('/manifest.webmanifest'),
 ];
 
 self.addEventListener('install', (event) => {
@@ -94,7 +108,7 @@ self.addEventListener('fetch', (event) => {
   */
   if (
     requestUrl.origin === self.location.origin &&
-    (requestUrl.pathname === '/api/demo-feed' || requestUrl.pathname === '/learning-card.svg')
+    (requestUrl.pathname === DEMO_FEED_URL || requestUrl.pathname === DEMO_IMAGE_URL)
   ) {
     event.respondWith(networkFirstRuntime(request));
 
@@ -149,7 +163,7 @@ self.addEventListener('message', (event) => {
     event.waitUntil(
       self.registration.showNotification(data.title || 'Service worker demo', {
         body: `The worker says ${data.version} is ready. In a real app this could come from Web Push.`,
-        icon: '/icon-192.svg',
+        icon: ICON_192_URL,
         tag: 'service-worker-demo-release',
       })
     );
@@ -173,7 +187,7 @@ async function networkFirstDocument(request) {
       return cachedPage;
     }
 
-    return (await caches.match('/offline.html')) || Response.error();
+    return (await caches.match(OFFLINE_URL)) || Response.error();
   }
 }
 

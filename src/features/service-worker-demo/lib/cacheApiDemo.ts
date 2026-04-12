@@ -1,8 +1,9 @@
 import type { CachedAssetResult, CachedFeedResult, DemoFeedResponse } from '@/features/service-worker-demo/model/types';
+import { withBasePath, withoutBasePath } from '@/shared/config';
 
 export const MANUAL_CACHE_NAME = 'service-worker-demo-manual-cache-v1';
-export const DEMO_FEED_URL = '/api/demo-feed';
-export const DEMO_IMAGE_URL = '/learning-card.svg';
+export const DEMO_FEED_URL = withBasePath('/demo-feed.json');
+export const DEMO_IMAGE_URL = withBasePath('/learning-card.svg');
 
 interface CacheApiDependencies {
   cacheStorage?: CacheStorage;
@@ -151,5 +152,5 @@ export async function listManualCacheEntries(cacheStorage?: CacheStorage): Promi
   const cache = await resolvedCaches.open(MANUAL_CACHE_NAME);
   const requests = await cache.keys();
 
-  return requests.map((request) => new URL(request.url).pathname).sort();
+  return requests.map((request) => withoutBasePath(new URL(request.url).pathname)).sort();
 }

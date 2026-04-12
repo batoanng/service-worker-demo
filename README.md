@@ -24,7 +24,7 @@ In this project, the service worker lives at `public/sw.js`. It handles:
 
 - `install`: cache the app shell and offline fallback page
 - `activate`: remove old caches and announce the active worker version
-- `fetch`: apply offline strategies for pages, assets, and the demo API
+- `fetch`: apply offline strategies for pages, assets, and the demo feed JSON
 - `message`: respond to `GET_VERSION`, `SKIP_WAITING`, and a local notification demo
 
 ## Service Worker Lifecycle In Plain English
@@ -64,7 +64,7 @@ In this demo:
 - `public/sw.js` precaches the app shell and `offline.html`
 - same-origin static assets use cache-first behavior after the first load
 - navigation uses network-first with offline fallback
-- the demo API uses network-first caching
+- the demo feed JSON uses network-first caching
 - IndexedDB stores offline drafts and editable records
 
 ## The Offline Flow End To End
@@ -125,7 +125,7 @@ This demo uses IndexedDB for editable offline release drafts. You can create, ed
 
 This demo uses Cache API for:
 
-- the demo feed at `/api/demo-feed`
+- the demo feed at `/demo-feed.json`
 - the local image asset at `/learning-card.svg`
 - service-worker-managed runtime caching for offline reads
 
@@ -158,8 +158,8 @@ This demo uses `localStorage` for:
   - Cache API lab
   - IndexedDB lab
 
-- `src/app/api/demo-feed/route.ts`
-  - same-origin JSON endpoint used by the Cache API demo
+- `public/demo-feed.json`
+  - static same-origin JSON payload used by the Cache API demo
 
 - `src/app/manifest.ts`
   - manifest metadata for installable PWA behavior
@@ -177,6 +177,18 @@ For the most accurate service worker behavior, use a production build:
 npm run build
 npm run start
 ```
+
+## Deploy To GitHub Pages
+
+This repo now includes a GitHub Actions workflow at `.github/workflows/deploy.yml`.
+
+It will:
+
+- run on every push to `main`
+- build the app as a static export
+- deploy the generated `out/` folder to GitHub Pages
+
+To use it, set your repository Pages source to `GitHub Actions` in `Settings > Pages`.
 
 Open the app in the browser and use the home page controls.
 
